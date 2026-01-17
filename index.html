@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة العملاء - شركة كاظمة لخدمات الصيانة (KMS)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="oio.css">
+</head>
+<body>
+    <div class="container">
+        <!-- شريط التنقل العلوي -->
+        <header>
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-tools"></i>
+                    <h1>KMS</h1>
+                </div>
+                <h2>نظام إدارة العملاء</h2>
+            </div>
+            <div class="header-controls">
+                <button class="btn" id="toggleLanguage">
+                    <i class="fas fa-language"></i>
+                    <span>English</span>
+                </button>
+                <div class="notifications-container">
+                    <button class="btn notifications-btn" id="notificationsBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </button>
+                    <div class="notifications-dropdown" id="notificationsDropdown">
+                        <div class="notifications-header">
+                            <h4>الإشعارات والتنبيهات</h4>
+                            <button class="close-notifications" id="closeNotificationsBtn">&times;</button>
+                        </div>
+                        <div class="notifications-list" id="notificationsList">
+                            <p class="no-notifications">لا توجد إشعارات حالياً</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="payment-alerts-container">
+                    <button class="btn payment-alerts-btn" id="paymentAlertsBtn">
+                        <i class="fas fa-clock"></i>
+                        <span class="payment-badge" id="paymentBadge">0</span>
+                    </button>
+                    <div class="payment-alerts-dropdown" id="paymentAlertsDropdown">
+                        <div class="payment-alerts-header">
+                            <h4>مواعيد السداد القادمة</h4>
+                            <button class="close-payment-alerts" id="closePaymentAlertsBtn">&times;</button>
+                        </div>
+                        <div class="payment-alerts-list" id="paymentAlertsList">
+                            <p class="no-alerts">لا توجد مواعيد سداد قادمة</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="addCustomerBtn">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إضافة عميل جديد</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- شريط البحث والتحكم -->
+        <div class="controls-bar">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن عميل بالاسم أو الكود...">
+            </div>
+            
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label>فلترة حسب:</label>
+                    <select id="statusFilter">
+                        <option value="all">الجميع</option>
+                        <option value="فرد">أفراد</option>
+                        <option value="شركة">شركات</option>
+                    </select>
+                </div>
+                
+                <div class="import-export">
+                    <button class="btn" id="exportBtn">
+                        <i class="fas fa-download"></i>
+                        <span>تصدير البيانات</span>
+                    </button>
+                    <button class="btn" id="importBtn">
+                        <i class="fas fa-upload"></i>
+                        <span>استيراد بيانات</span>
+                    </button>
+                    <button class="btn" id="reportsBtn">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>التقارير</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- إحصائيات -->
+        <div class="stats">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div>
+                    <h3 id="totalCustomers">0</h3>
+                    <p>إجمالي العملاء</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-user"></i>
+                <div>
+                    <h3 id="individualCustomers">0</h3>
+                    <p>عملاء أفراد</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-building"></i>
+                <div>
+                    <h3 id="companyCustomers">0</h3>
+                    <p>عملاء شركات</p>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <h3 id="expiringContracts">0</h3>
+                    <p>عقود تنتهي قريباً</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة البطاقات -->
+        <div class="cards-container" id="cardsContainer">
+            <p class="no-data">لا توجد عملاء لعرضهم. أضف عميلاً جديداً للبدء.</p>
+        </div>
+
+        <!-- نموذج إضافة/تعديل عميل -->
+        <div class="modal" id="customerModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">إضافة عميل جديد</h3>
+                    <button class="close-btn" id="closeModalBtn">&times;</button>
+                </div>
+                <form id="customerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">الاسم *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="code">كود العميل *</label>
+                            <input type="text" id="code" name="code" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">رقم التليفون *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="status">الحالة *</label>
+                            <select id="status" name="status" required>
+                                <option value="">اختر الحالة</option>
+                                <option value="فرد">فرد</option>
+                                <option value="شركة">شركة</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">العنوان</label>
+                        <input type="text" id="address" name="address">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">رابط اللوكيشن (خرائط جوجل)</label>
+                        <input type="url" id="location" name="location" placeholder="https://maps.google.com/...">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contractStart">عقد الصيانة يبدأ من تاريخ</label>
+                            <input type="date" id="contractStart" name="contractStart">
+                        </div>
+                        <div class="form-group">
+                            <label for="contractEnd">عقد الصيانة ينتهي في تاريخ</label>
+                            <input type="date" id="contractEnd" name="contractEnd">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentDate">موعد التسديد أو الدفعة</label>
+                        <input type="date" id="paymentDate" name="paymentDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="renewalDate">موعد تجديد العقد أو الدفعة التالية</label>
+                        <input type="date" id="renewalDate" name="renewalDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">ملاحظات</label>
+                        <textarea id="notes" name="notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fileUpload">تحميل ملف للعميل</label>
+                        <input type="file" id="fileUpload" name="fileUpload">
+                        <small style="display: block; color: #666; margin-top: 5px;">يمكنك تحميل أي نوع ملف (PDF، صور، وثائق، إلخ)</small>
+                        <div id="fileInfo" style="display: none; margin-top: 10px; padding: 10px; background-color: #e8f5e9; border-radius: 4px;">
+                            <i class="fas fa-check"></i>
+                            <span id="fileName"></span>
+                            <button type="button" id="removeFileBtn" style="margin-right: 10px; margin-left: auto;">إزالة</button>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="button" class="btn" id="cancelBtn">إلغاء</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">حفظ العميل</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- نموذج تأكيد الحذف -->
+        <div class="modal" id="deleteModal">
+            <div class="modal-content delete-modal">
+                <div class="modal-header">
+                    <h3>تأكيد الحذف</h3>
+                    <button class="close-btn" id="closeDeleteModalBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" id="cancelDeleteBtn">إلغاء</button>
+                    <button class="btn btn-danger" id="confirmDeleteBtn">حذف</button>
+                </div>
+            </div>XLSX يحتوي على بيانات العملاء للاستيراد:</p>
+                    <input type="file" id="fileInput" accept=".xlsx,.xls
+
+        <!-- نموذج التقارير والرسوم البيانية -->
+        <div class="modal" id="reportsModal">
+            <div class="modal-content reports-modal">
+                <div class="modal-header">
+                    <h3>التقارير والإحصائيات</h3>
+                    <button class="close-btn" id="closeReportsModalBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="reports-tabs">
+                        <button class="tab-btn active" data-tab="charts">الرسوم البيانية</button>
+                        <button class="tab-btn" data-tab="detailed">التقرير المفصل</button>
+                        <button class="tab-btn" data-tab="summary">الملخص</button>
+                    </div>
+
+                    <!-- تبويب الرسوم البيانية -->
+                    <div class="tab-content active" id="charts-tab">
+                        <div class="charts-grid">
+                            <div class="chart-container">
+                                <h4>توزيع العملاء</h4>
+                                <canvas id="customersChart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>حالة العقود</h4>
+                                <canvas id="contractsChart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>العملاء حسب النوع</h4>
+                                <canvas id="typesChart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>توزيع العقود حسب الحالة</h4>
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تبويب التقرير المفصل -->
+                    <div class="tab-content" id="detailed-tab">
+                        <div class="detailed-report">
+                            <h4>إحصائيات مفصلة</h4>
+                            <div class="report-stats">
+                                <div class="stat-row">
+                                    <span>إجمالي العملاء:</span>
+                                    <strong id="reportTotalCustomers">0</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>عملاء أفراد:</span>
+                                    <strong id="reportIndividual">0</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>عملاء شركات:</span>
+                                    <strong id="reportCompany">0</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>عقود نشطة:</span>
+                                    <strong id="reportActive">0</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>عقود منتهية:</span>
+                                    <strong id="reportExpired">0</strong>
+                                </div>
+                                <div class="stat-row">
+                                    <span>عقود قريبة الانتهاء:</span>
+                                    <strong id="reportExpiring">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تبويب الملخص -->
+                    <div class="tab-content" id="summary-tab">
+                        <div class="summary-report">
+                            <h4>ملخص التقرير</h4>
+                            <p id="summaryText"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" id="printReportBtn">
+                        <i class="fas fa-print"></i>
+                        <span>طباعة</span>
+                    </button>
+                    <button class="btn btn-primary" id="downloadPdfBtn">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>تحميل PDF</span>
+                    </button>
+                    <button class="btn" id="closeReportsBtn">إغلاق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج استيراد البيانات -->
+        <div class="modal" id="importModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>استيراد بيانات العملاء</h3>
+                    <button class="close-btn" id="closeImportModalBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>اختر ملف JSON يحتوي على بيانات العملاء للاستيراد:</p>
+                    <input type="file" id="fileInput" accept=".json">
+                    <div class="note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>ملاحظة: البيانات الموجودة حالياً سيتم استبدالها بالبيانات الجديدة.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" id="cancelImportBtn">إلغاء</button>
+                    <button class="btn btn-primary" id="confirmImportBtn">استيراد</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- بطاقة تفاصيل العميل -->
+        <div class="modal" id="detailModal">
+            <div class="modal-content detail-modal">
+                <div class="modal-header">
+                    <h3 id="detailName">اسم العميل</h3>
+                    <button class="close-btn" id="closeDetailModalBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="detail-info">
+                        <div class="detail-row">
+                            <span class="detail-label">الكود:</span>
+                            <span class="detail-value" id="detailCode">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">رقم التليفون:</span>
+                            <span class="detail-value" id="detailPhone">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">الحالة:</span>
+                            <span class="detail-value" id="detailStatus">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">العنوان:</span>
+                            <span class="detail-value" id="detailAddress">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">بداية العقد:</span>
+                            <span class="detail-value" id="detailContractStart">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">نهاية العقد:</span>
+                            <span class="detail-value" id="detailContractEnd">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">موعد التسديد:</span>
+                            <span class="detail-value" id="detailPaymentDate">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">موعد التجديد:</span>
+                            <span class="detail-value" id="detailRenewalDate">-</span>
+                        </div>
+                        <div class="detail-row full-width">
+                            <span class="detail-label">ملاحظات:</span>
+                            <span class="detail-value" id="detailNotes">لا توجد ملاحظات</span>
+                        </div>
+                        <div class="detail-row full-width" id="detailFileSection" style="display: none;">
+                            <span class="detail-label">الملف المرفق:</span>
+                            <div class="detail-value" style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-file" id="detailFileIcon"></i>
+                                <span id="detailFileName"></span>
+                                <button id="downloadFileBtn" class="btn btn-small" style="margin-right: auto;">تحميل</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الأزرار الأربعة -->
+                    <div class="action-buttons">
+                        <button class="action-btn phone-btn" id="callBtn">
+                            <i class="fas fa-phone"></i>
+                            <span>اتصال هاتف</span>
+                        </button>
+                        <button class="action-btn whatsapp-btn" id="whatsappBtn">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>مراسلة واتساب</span>
+                        </button>
+                        <button class="action-btn location-btn" id="locationBtn">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>الذهاب للوكيشن</span>
+                        </button>
+                        <button class="action-btn edit-btn" id="editBtn">
+                            <i class="fas fa-edit"></i>
+                            <span>تعديل بيانات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الحالة -->
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <!-- إضافة رابط ل Font Awesome للواتساب -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <!-- مكتبة SheetJS لمعالجة ملفات Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- مكتبة Chart.js للرسوم البيانية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- مكتبة html2pdf لتحويل الصفحة إلى PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="ioi.js"></script>
+</body>
+</html>
